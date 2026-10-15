@@ -25,6 +25,7 @@ packages = ["src/walkability"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.ruff]
 extend-exclude = ["archived"]
