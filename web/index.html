@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Walkability map</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map"></div>
+  <aside id="panel">
+    <h1>U.S. walkability</h1>
+    <p class="sub">Every populated block group, scored 1&ndash;20 from EPA's National Walkability Index data.</p>
+    <label>Color by
+      <select id="measure">
+        <option value="nwi">Official index (corrected)</option>
+        <option value="core">Core score (no transit)</option>
+      </select>
+    </label>
+    <div id="legend"></div>
+    <section id="detail"><p class="hint">Click a block group for details.</p></section>
+    <section>
+      <label>Metro profile
+        <select id="metro"><option value="">Choose a metro&hellip;</option></select>
+      </label>
+      <div id="metro-detail"></div>
+    </section>
+    <p class="foot">Core score drops transit, which is missing for most of the country.
+      Gray areas are likely street-data gaps.</p>
+  </aside>
+  <script src="vendor/pmtiles.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
