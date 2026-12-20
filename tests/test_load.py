@@ -74,3 +74,11 @@ def test_geometry_joins_to_table():
     geo = pd.read_parquet(config.GEOMETRY, columns=["GEOID20"])
     df = pd.read_parquet(config.BLOCK_GROUPS, columns=["GEOID20"])
     assert len(set(geo["GEOID20"]) & set(df["GEOID20"])) == 220_739
+
+
+@needs_data
+def test_scores_are_complete_and_on_epa_scale():
+    df = pd.read_parquet(config.BLOCK_GROUPS)
+    for col in ["nwi_official", "nwi_corrected", "nwi_core"]:
+        assert df[col].notna().all()
+        assert df[col].between(1 - 1e-4, 20 + 1e-4).all()

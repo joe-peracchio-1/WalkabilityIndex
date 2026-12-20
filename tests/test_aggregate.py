@@ -56,3 +56,15 @@ def test_state_rollup_covers_all_states_and_dc():
     assert not TERRITORY_FIPS & set(out["STATEFP"])
     # populations should sum to roughly the 2020 US total (~331M, minus territories)
     assert 3.2e8 < out["population"].sum() < 3.4e8
+
+
+@needs_data
+def test_rollup_conserves_population_and_category_shares():
+    df = pd.read_parquet(config.BLOCK_GROUPS)
+    keep = df["is_populated"] & ~df["GEOID20"].str[:2].isin(TERRITORY_FIPS)
+    expected = df.loc[keep, "TotPop"].sum()
+    out = rollup(df, "state")
+    assert out["population"].sum() == pytest.approx(expected)
+    shares = out.filter(regex=r"^nwi_official_pct_").sum(axis=1)
+    assert shares.between(1 - 1e-9, 1 + 1e-9).all()
+    assert out.filter(like="_mean").notna().all().all()
