@@ -8,7 +8,8 @@ from walkability import config, model
 def test_feature_sets_exclude_score_inputs_and_metro_ids():
     for name in model.FEATURE_SETS:
         cols = model.feature_columns(name)
-        assert not [c for c in cols if c.startswith(model.FORBIDDEN_PREFIXES)]
+        leaky = [c for c in cols if c.startswith(model.FORBIDDEN_PREFIXES)]
+        assert set(leaky) <= set(model.CONTEXT_FEATURES)
         assert not set(cols) & model.FORBIDDEN_EXACT
         assert len(cols) == len(set(cols))
         assert model.TARGET not in cols
@@ -40,3 +41,32 @@ def test_build_xy_is_populated_only_and_aligned():
     assert len(X) == len(y) == len(g)
     assert y.notna().all() and g.notna().all()
     assert list(X.columns) == model.feature_columns("strict")
+
+
+def _toy_signal(n=600, seed=0):
+    rng = np.random.default_rng(seed)
+    X = pd.DataFrame({"signal": rng.uniform(1, 100, n), "noise": rng.uniform(1, 100, n)})
+    y = np.log1p(X["signal"]) * 3 + rng.normal(scale=0.1, size=n)
+    return X, y, pd.Series(np.repeat(np.arange(30), n // 30))
+
+
+def test_permutation_importance_finds_the_informative_family():
+    X, y, groups = _toy_signal()
+    out = model.permutation_importance(
+        model.models()["ridge"], X, y, groups, {"S": ["signal"], "N": ["noise"]}, n_splits=3
+    )
+    assert out["group"].tolist() == ["S", "N"]
+    assert out.set_index("group").loc["S", "mean"] > 0.5
+    assert abs(out.set_index("group").loc["N", "mean"]) < 0.05
+
+
+def test_out_of_fold_predictions_cover_every_row():
+    X, y, groups = _toy_signal()
+    pred = model.out_of_fold_predictions(model.models()["ridge"], X, y, groups, n_splits=3)
+    assert pred.notna().all() and pred.index.equals(X.index)
+    assert np.corrcoef(pred, y)[0, 1] > 0.95
+
+
+def test_context_features_are_allowed_only_in_their_own_set():
+    assert "CBSA_POP" in model.feature_columns("with_context")
+    assert "CBSA_POP" not in model.feature_columns("strict")

@@ -3,6 +3,7 @@ name = "walkability"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "altair>=6.4.0",
     "geopandas>=1.2.0",
     "marimo>=0.26.1",
     "numpy>=2.5.4",
@@ -35,3 +36,7 @@ line-length = 100
 
 [tool.ruff.format]
 exclude = ["archived"]
+
+[tool.ruff.lint.per-file-ignores]
+# marimo shows a cell's last bare expression as its output
+"notebooks/*" = ["B018"]
