@@ -103,3 +103,10 @@ def test_phone_has_no_sideways_scroll(page, site, errors, tab):
     expect(page.locator(f"[data-view={tab}]")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
     assert errors == []
+
+
+def test_local_server_asks_browsers_to_recheck(page, site, errors):
+    assert page.request.get(site).headers["cache-control"] == "no-cache"
+    part = page.request.get(f"{site}/data/counties.pmtiles", headers={"Range": "bytes=0-9"})
+    assert part.status == 206
+    assert part.headers["cache-control"] == "no-cache"

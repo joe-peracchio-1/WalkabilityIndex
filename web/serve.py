@@ -13,6 +13,11 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 
 class RangeHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # without this a browser may keep showing an old page after the files change
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def send_head(self):
         match = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         path = self.translate_path(self.path)
