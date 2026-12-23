@@ -1,4 +1,4 @@
-# Can you walk there?
+# CAN YOU WALK THERE?
 
 A map of how walkable U.S. neighborhoods are, and what holds them back, built on EPA's National
 Walkability Index and Smart Location Database (released 2021, from 2017–2020 data).
