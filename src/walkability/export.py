@@ -10,7 +10,7 @@ import subprocess
 
 import pandas as pd
 
-from walkability import config, improvement
+from walkability import config, improvement, places
 from walkability.aggregate import TERRITORY_FIPS, rollup
 
 EXPORTS = config.ROOT / "data" / "exports"
@@ -177,6 +177,7 @@ def main() -> None:
     EXPORTS.mkdir(parents=True, exist_ok=True)
     table = pd.read_parquet(config.BLOCK_GROUPS)
     write_rollups(table)
+    places.write_web_files(table, WEB_DATA)
     attrs = slim_attributes(table)
     attrs.to_parquet(EXPORTS / "block_group_attributes.parquet", index=False)
     geo = gpd.read_parquet(config.GEOMETRY)
