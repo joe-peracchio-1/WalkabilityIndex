@@ -1,7 +1,7 @@
 // Page controls: tabs, search, score toggle, detail panel and metro profile.
 import {
-  CATEGORIES, blockGroupHtml, countyHtml, escapeHtml, metroHtml, nationalHtml, placeLabel,
-  searchPlaces, tabFromHash,
+  CATEGORIES, blockGroupHtml, countyHtml, escapeHtml, metroHtml, nationalHtml, outlineNote,
+  placeLabel, searchPlaces, tabFromHash,
 } from "./logic.js";
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +36,7 @@ $("back").addEventListener("click", () => {
   $("national").hidden = false;
   $("selected").hidden = true;
   $("search").value = "";
+  $("search-note").textContent = "";
   map?.reset();
 });
 
@@ -54,6 +55,7 @@ for (const button of document.querySelectorAll("[data-score]")) {
 
 // Search: a list of buttons under the box; Enter picks the first one.
 function renderResults() {
+  $("search-note").textContent = "";
   const matches = searchPlaces(places.rows, places.states, $("search").value);
   const empty = !matches.length && $("search").value.trim().length >= 2 && places.rows.length;
   $("results").innerHTML = empty
@@ -64,10 +66,10 @@ function renderResults() {
 }
 
 function choose(row) {
-  const [kind, , , lon, lat] = row;
   $("search").value = placeLabel(row);
   $("results").innerHTML = "";
-  map?.goTo(lon, lat, kind === "county" ? 9 : 11.5);
+  $("search-note").textContent = outlineNote(row);
+  map?.show(row);
 }
 
 $("search").addEventListener("input", renderResults);
@@ -98,8 +100,8 @@ load("metros").then((metros) => {
   });
 }).catch(console.error);
 
-import("./map.js").then(({ createMap }) => {
-  map = createMap($("map"), {
+import("./map.js").then(async ({ createMap }) => {
+  map = await createMap($("map"), {
     onBlockGroup: (p) => showDetail(blockGroupHtml(p)),
     onCounty: (p) => showDetail(countyHtml(p, countyName(p.county))),
   });

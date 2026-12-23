@@ -48,6 +48,26 @@ export function searchPlaces(rows, states, query, limit = 8) {
 export const placeLabel = ([kind, name, state]) =>
   `${name}, ${state}${kind === "county" ? " (county)" : ""}`;
 
+// Where our layers go in the basemap. Fills sit under its rivers (and the water polygons are
+// moved above them, since block groups include water); outlines sit under its labels.
+export function insertionPoints(layers) {
+  const label = layers.find((l) => l.type === "symbol")?.id;
+  const has = (id) => layers.some((l) => l.id === id);
+  return {
+    fillBefore: has("waterway") ? "waterway" : label,
+    lineBefore: label,
+    water: has("water") ? "water" : undefined,
+    // footprints drawn over the colors speckle them, so they go underneath
+    buildings: has("building") ? "building" : undefined,
+  };
+}
+
+export function outlineNote([kind, name, , , , , bounds]) {
+  if (!bounds) return "";
+  const what = kind === "county" ? name : `the town of ${name}`;
+  return `The dark line is the boundary of ${what} (Census, 2019). Neighborhoods can cross it.`;
+}
+
 const bar = (label, share, value) => `<div class="row"><span class="name">${label}</span>
   <span class="bar"><i style="width:${Math.min(100, Math.max(0, share * 100))}%"></i></span>
   <span class="val">${value}</span></div>`;

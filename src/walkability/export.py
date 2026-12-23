@@ -177,7 +177,6 @@ def main() -> None:
     EXPORTS.mkdir(parents=True, exist_ok=True)
     table = pd.read_parquet(config.BLOCK_GROUPS)
     write_rollups(table)
-    places.write_web_files(table, WEB_DATA)
     attrs = slim_attributes(table)
     attrs.to_parquet(EXPORTS / "block_group_attributes.parquet", index=False)
     geo = gpd.read_parquet(config.GEOMETRY)
@@ -192,6 +191,7 @@ def main() -> None:
     build_tiles()
     write_county_layer(table)
     build_tiles(EXPORTS / "counties.geojsonl", COUNTY_TILES, COUNTY_TILE_ARGS)
+    places.write_web_files(table, WEB_DATA)
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     for tiles in (TILES, COUNTY_TILES):
         shutil.copy(tiles, WEB_DATA / tiles.name)

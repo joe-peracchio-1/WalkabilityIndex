@@ -1,6 +1,7 @@
 """Serve a copy of web/ with the fixture data, using the project's own Range-capable server."""
 
 import importlib.util
+import json
 import shutil
 import threading
 from functools import partial
@@ -25,6 +26,17 @@ def _range_handler():
     return Quiet
 
 
+# A stand-in for the street map, with the two layers the page positions itself around.
+BASEMAP = {
+    "version": 8,
+    "sources": {"none": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}},
+    "layers": [
+        {"id": "water", "type": "fill", "source": "none"},
+        {"id": "waterway", "type": "line", "source": "none"},
+    ],
+}
+
+
 @pytest.fixture(scope="session")
 def site(tmp_path_factory):
     folder = tmp_path_factory.mktemp("site") / "web"
@@ -39,10 +51,14 @@ def site(tmp_path_factory):
 
 @pytest.fixture
 def errors(page):
-    """Uncaught page errors. Web fonts are stubbed so tests never touch the network."""
+    """Uncaught page errors. Fonts and the street map are stubbed so tests never touch the network."""
     found = []
     page.on("pageerror", lambda error: found.append(str(error)))
     page.route(
         "https://fonts.googleapis.com/**", lambda r: r.fulfill(content_type="text/css", body="")
+    )
+    page.route(
+        "https://tiles.openfreemap.org/**",
+        lambda r: r.fulfill(content_type="application/json", body=json.dumps(BASEMAP)),
     )
     return found

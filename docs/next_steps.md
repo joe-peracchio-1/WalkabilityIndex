@@ -5,8 +5,8 @@ layer, tile export and the web page (`web/`: map, place search, why-it-matters, 
 phone layout) are built.
 
 ## Setup for the web page
-- Search needs the two Census 2019 gazetteer files in `data/raw/` (see `walkability.places`), then
-  `uv run python -m walkability.places`.
+- Search and town outlines need three Census 2019 files in `data/raw/` (see `walkability.places`)
+  and tippecanoe, then `uv run python -m walkability.places`.
 - Browser tests need `uv run playwright install chromium` once.
 
 ## Web app

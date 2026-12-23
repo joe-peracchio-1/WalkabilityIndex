@@ -23,9 +23,9 @@ JSON = {
     "places": {
         "states": {"OH": "Ohio", "TN": "Tennessee"},
         "rows": [
-            ["county", "Cuyahoga County", "OH", -81.72, 41.76, "39035"],
-            ["place", "Cleveland", "OH", *CLEVELAND, "3916000"],
-            ["place", "Cleveland", "TN", -84.87, 35.18, "4715400"],
+            ["county", "Cuyahoga County", "OH", -81.72, 41.76, "39035", [-104, 33.5, -88, 43.5]],
+            ["place", "Cleveland", "OH", *CLEVELAND, "3916000", [-81.74, 41.44, -81.62, 41.52]],
+            ["place", "Cleveland", "TN", -84.87, 35.18, "4715400", None],
         ],
     },
     "metros": [
@@ -63,6 +63,7 @@ def main():
     # the county sits in the middle of the national view; the block group covers Cleveland
     tiles("counties", "county", square((-96, 38.5), 8, 5, COUNTY), ["-Z0", "-z6"])
     tiles("block_groups", "bg", square(CLEVELAND, 0.08, 0.06, BLOCK_GROUP), ["-Z6", "-z10"])
+    tiles("places", "place", square(CLEVELAND, 0.05, 0.03, {"id": "3916000"}), ["-Z4", "-z11"])
 
 
 if __name__ == "__main__":

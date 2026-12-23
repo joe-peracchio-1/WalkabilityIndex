@@ -35,6 +35,7 @@
         <label for="search">Find your town</label>
         <input id="search" type="search" placeholder="City or county, state" autocomplete="off">
         <ul id="results"></ul>
+        <p class="hint" id="search-note" aria-live="polite"></p>
       </form>
 
       <div>
@@ -92,7 +93,8 @@
         <li><b>Jobs:</b> Census LEHD, 2017</li>
         <li><b>Transit stops:</b> GTFS and CTOD, 2020</li>
         <li><b>Residents:</b> American Community Survey, 2018</li>
-        <li><b>Neighborhoods:</b> 2019 Census block groups, with names from the 2019 Census gazetteer</li>
+        <li><b>Neighborhoods:</b> 2019 Census block groups, with names and town boundaries from the 2019 Census</li>
+        <li><b>Street map:</b> <a href="https://openfreemap.org">OpenFreeMap</a>, with data from OpenStreetMap. It is current, unlike the scores, and your browser loads it from their servers</li>
         <li>Source: <a href="https://www.epa.gov/smartgrowth/smart-location-mapping">EPA Smart Location Database and National Walkability Index</a></li>
       </ul>
     </section>

@@ -91,6 +91,33 @@ def test_map_draws_at_phone_size(page, site, errors):
     assert errors == []
 
 
+@pytest.mark.parametrize(
+    ("query", "result", "note"),
+    [
+        ("cleveland", "Cleveland, OH", "boundary of the town of Cleveland"),
+        ("cuyahoga", "Cuyahoga County, OH (county)", "boundary of Cuyahoga County"),
+    ],
+)
+def test_search_outlines_the_town_or_county(home, query, result, note):
+    ready(home)
+    expect(home.locator("#map")).to_have_attribute("data-outlined", "false")
+    home.get_by_label("Find your town").fill(query)
+    home.get_by_role("button", name=result).click()
+    ready(home)
+    expect(home.locator("#map")).to_have_attribute("data-outlined", "true")
+    expect(home.locator("#search-note")).to_contain_text(note)
+
+
+def test_map_still_works_without_the_street_map(page, site, errors):
+    page.unroute("https://tiles.openfreemap.org/**")
+    page.route("https://tiles.openfreemap.org/**", lambda route: route.abort())
+    page.goto(site)
+    ready(page)
+    page.locator("#map canvas").click()
+    expect(page.locator("#detail")).to_contain_text("Cuyahoga County")
+    assert errors == []
+
+
 def test_search_without_a_match(home):
     home.get_by_label("Find your town").fill("zzzz")
     expect(home.locator("#results")).to_contain_text("No town or county")

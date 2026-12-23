@@ -86,5 +86,24 @@ def test_block_group_text(js, page, changes, expected):
     assert expected in text
 
 
+def test_layers_go_under_rivers_and_labels(js):
+    layers = [
+        {"id": "water", "type": "fill"},
+        {"id": "waterway", "type": "line"},
+        {"id": "building", "type": "fill"},
+        {"id": "label_city", "type": "symbol"},
+    ]
+    assert js("m.insertionPoints(arg)", layers) == {
+        "fillBefore": "waterway",
+        "lineBefore": "label_city",
+        "water": "water",
+        "buildings": "building",
+    }
+
+
+def test_no_outline_note_without_a_boundary(js):
+    assert js("m.outlineNote(['place', 'X', 'OH', 0, 0, '1', null])") == ""
+
+
 def test_names_are_escaped(js):
     assert js("m.escapeHtml('<img src=x>')") == "&#60;img src=x&#62;"

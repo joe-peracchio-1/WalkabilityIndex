@@ -1,6 +1,8 @@
+import geopandas as gpd
 import pandas as pd
+from shapely.geometry import box
 
-from walkability.places import national_summary, search_index
+from walkability.places import bounds_by_id, national_summary, search_index
 
 
 def gaz(rows):
@@ -24,7 +26,20 @@ def test_search_index_strips_place_types_and_skips_territories():
         "Kansas City",
         "Cleveland",
     ]
-    assert rows[0] == ["county", "Cuyahoga County", "OH", -81.6, 41.4, "39035"]
+    assert rows[0] == ["county", "Cuyahoga County", "OH", -81.6, 41.4, "39035", None]
+
+
+def test_bounds_skip_shapes_that_wrap_the_date_line():
+    shapes = gpd.GeoDataFrame(
+        {"id": ["a", "b"]}, geometry=[box(-82, 41, -81, 42), box(-179, 51, 179, 52)]
+    )
+    assert bounds_by_id(shapes, "id") == {"a": [-82.0, 41.0, -81.0, 42.0]}
+
+
+def test_search_index_attaches_bounds():
+    counties = gaz([["OH", "39035", "Cuyahoga County", 5, 41.4, -81.6]])
+    rows = search_index(counties, gaz([]), {"39035": [-82, 41, -81, 42]})
+    assert rows[0][6] == [-82, 41, -81, 42]
 
 
 def test_national_summary_is_population_weighted():
