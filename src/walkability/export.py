@@ -10,7 +10,7 @@ import subprocess
 
 import pandas as pd
 
-from walkability import config, improvement
+from walkability import config, improvement, places
 from walkability.aggregate import TERRITORY_FIPS, rollup
 
 EXPORTS = config.ROOT / "data" / "exports"
@@ -191,6 +191,7 @@ def main() -> None:
     build_tiles()
     write_county_layer(table)
     build_tiles(EXPORTS / "counties.geojsonl", COUNTY_TILES, COUNTY_TILE_ARGS)
+    places.write_web_files(table, WEB_DATA)
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     for tiles in (TILES, COUNTY_TILES):
         shutil.copy(tiles, WEB_DATA / tiles.name)

@@ -3,32 +3,142 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Walkability map</title>
+  <title>Can you walk there? U.S. walkability map</title>
+  <meta name="description" content="See how walkable U.S. neighborhoods are, and what holds them back. Built on EPA data.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="map"></div>
-  <aside id="panel">
-    <h1>U.S. walkability</h1>
-    <p class="sub">Every populated block group, scored 1&ndash;20 from EPA's National Walkability Index data.</p>
-    <label>Color by
-      <select id="measure">
-        <option value="nwi">Official index (corrected)</option>
-        <option value="core">Core score (no transit)</option>
-      </select>
-    </label>
-    <div id="legend"></div>
-    <section id="detail"><p class="hint">Click a block group for details.</p></section>
-    <section>
-      <label>Metro profile
-        <select id="metro"><option value="">Choose a metro&hellip;</option></select>
-      </label>
-      <div id="metro-detail"></div>
+  <header>
+    <a class="brand" href="#map">Can you walk there?</a>
+    <nav aria-label="Sections">
+      <a href="#map" data-tab="map">Map</a>
+      <a href="#why" data-tab="why">Why it matters</a>
+      <a href="#methods" data-tab="methods">Data and methods</a>
+    </nav>
+    <p class="social">
+      <a href="https://github.com/joe-peracchio-1/WalkabilityIndex">GitHub</a>
+      <a href="https://www.linkedin.com/in/joe-peracchio/">LinkedIn</a>
+    </p>
+  </header>
+
+  <main data-view="map" class="map-view">
+    <aside>
+      <section id="national"><p class="hint">Loading…</p></section>
+      <section id="selected" hidden>
+        <div id="detail" aria-live="polite"></div>
+        <button type="button" id="back" class="wide">Back to the national view</button>
+      </section>
+
+      <form id="search-form" role="search">
+        <label for="search">Find your town</label>
+        <input id="search" type="search" placeholder="City or county, state" autocomplete="off">
+        <ul id="results"></ul>
+        <p class="hint" id="search-note" aria-live="polite"></p>
+      </form>
+
+      <div>
+        <div class="segmented" role="group" aria-label="Which score to show">
+          <button type="button" data-score="nwi" aria-pressed="true"
+            data-note="Street connections, transit and the mix of homes and jobs.">Full score</button>
+          <button type="button" data-score="core" aria-pressed="false"
+            data-note="Leaves out transit, so places with and without transit data compare fairly.">Without transit</button>
+        </div>
+        <p class="hint" id="score-note">Street connections, transit and the mix of homes and jobs.</p>
+      </div>
+
+      <ul id="legend" aria-label="Map colors"></ul>
+      <p class="hint">Gray areas are likely street-data gaps.</p>
+
+      <details>
+        <summary>Compare metro areas</summary>
+        <label for="metro">The 100 largest metros</label>
+        <select id="metro"><option value="">Choose a metro…</option></select>
+        <div id="metro-detail"></div>
+      </details>
+
+      <p class="notice">Data from 2017–2020, released by EPA in 2021. Streets, jobs and transit may have changed since.</p>
+    </aside>
+    <div id="map"></div>
+  </main>
+
+  <main data-view="why" class="page" hidden>
+    <h1>Why walkability matters</h1>
+    <p class="lead">Can you reach a store, a school, a job or a bus stop without a car? The answer shapes how people move, spend and meet each other.</p>
+    <div class="cards">
+      <section class="card"><h2>Health</h2><p>Places to walk make everyday physical activity easier, and regular activity lowers the risk of chronic disease.</p></section>
+      <section class="card"><h2>Safety and community</h2><p>Communities designed for walking can improve safety and give neighbors more chances to meet.</p></section>
+      <section class="card"><h2>Local economy</h2><p>Homes, shops and jobs close together can support local businesses.</p></section>
+      <section class="card"><h2>Cleaner air</h2><p>Trips made on foot or by transit instead of by car can reduce air pollution.</p></section>
+    </div>
+    <section class="card">
+      <h2>Learn more</h2>
+      <ul>
+        <li><a href="https://www.cdc.gov/physical-activity/features/designing-activity-friendly-communities.html">CDC: Designing activity-friendly communities</a></li>
+        <li><a href="https://www.cdc.gov/physical-activity/php/strategies/increasing-physical-activity-through-community-design-prevention-strategies.html">CDC: Community design strategies for physical activity</a></li>
+        <li><a href="https://www.epa.gov/smartgrowth/national-walkability-index-user-guide-and-methodology">EPA: About the National Walkability Index</a></li>
+        <li><a href="https://americawalks.org/">America Walks: advocacy and local action</a></li>
+      </ul>
     </section>
-    <p class="foot">Core score drops transit, which is missing for most of the country.
-      Gray areas are likely street-data gaps.</p>
-  </aside>
+  </main>
+
+  <main data-view="methods" class="page" hidden>
+    <h1>Data and methods</h1>
+    <p class="notice"><b>This is not current data.</b> EPA released it in 2021. This is an independent project and is not affiliated with or endorsed by EPA.</p>
+    <section class="card">
+      <h2>Where the data comes from</h2>
+      <ul>
+        <li><b>Streets:</b> HERE NAVSTREETS, 2018</li>
+        <li><b>Jobs:</b> Census LEHD, 2017</li>
+        <li><b>Transit stops:</b> GTFS and CTOD, 2020</li>
+        <li><b>Residents:</b> American Community Survey, 2018</li>
+        <li><b>Neighborhoods:</b> 2019 Census block groups, with names and town boundaries from the 2019 Census</li>
+        <li><b>Street map:</b> <a href="https://openfreemap.org">OpenFreeMap</a>, with data from OpenStreetMap. It is current, unlike the scores, and your browser loads it from their servers</li>
+        <li>Source: <a href="https://www.epa.gov/smartgrowth/smart-location-mapping">EPA Smart Location Database and National Walkability Index</a></li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>How a neighborhood is scored</h2>
+      <ul>
+        <li>Street connections (intersection density): one third</li>
+        <li>Closeness to a transit stop: one third</li>
+        <li>Mix of job types: one sixth</li>
+        <li>Mix of homes and jobs: one sixth</li>
+        <li>Averages for counties and metros are weighted by population</li>
+        <li>“Biggest opportunity” compares a neighborhood with others of similar density in the same metro area, or the rural part of its state</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>What we changed or fixed</h2>
+      <ul>
+        <li>Treated EPA’s no-data code (-99999) as missing, not as a number</li>
+        <li>Rebuilt neighborhood IDs that were damaged in the CSV file</li>
+        <li>Corrected the transit rank for 8 neighborhoods</li>
+        <li>Flagged 1,034 dense neighborhoods reporting zero intersections as likely data gaps (gray on the map)</li>
+        <li>Left out U.S. territories, where inputs are missing</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>What this score cannot tell you</h2>
+      <ul>
+        <li>Sidewalks, crossings, traffic safety, hills or shade</li>
+        <li>59% of people live where there is no transit data, which gets the lowest transit rank</li>
+        <li>A score is an average over an area, not a single street</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>How it was built</h2>
+      <ul>
+        <li>A Python pipeline cleans the EPA files and builds the map tiles</li>
+        <li>A model that does not see the score’s inputs explains about 71–76% of the variation in the score without transit, in metro areas it had not seen. Density is the strongest association, which does not show cause</li>
+        <li>A static website with MapLibre and PMTiles, with no server</li>
+        <li><a href="https://github.com/joe-peracchio-1/WalkabilityIndex">Code on GitHub</a></li>
+      </ul>
+      <p>Built by Joe Peracchio with help from Claude, an AI assistant from Anthropic.</p>
+    </section>
+  </main>
+
   <script src="vendor/pmtiles.js"></script>
   <script type="module" src="app.js"></script>
 </body>
