@@ -14,9 +14,17 @@ pytestmark = pytest.mark.skipif(SITE_URL == "/", reason="set SITE_URL to check a
 
 @pytest.mark.parametrize("name", ["block_groups", "counties", "places"])
 def test_tiles_are_served_in_parts(page, name):
-    response = page.request.get(f"{SITE_URL}data/{name}.pmtiles", headers={"Range": "bytes=0-6"})
-    assert response.status == 206
-    assert response.body() == b"PMTiles"
+    # Fetch from inside the page, as the map does. A browser asks for ranges uncompressed;
+    # a plain HTTP client that accepts gzip gets a slice of the compressed file from Pages.
+    page.goto(SITE_URL)
+    status, start = page.evaluate(
+        """async (url) => {
+            const r = await fetch(url, {headers: {Range: "bytes=0-6"}});
+            return [r.status, await r.text()];
+        }""",
+        f"{SITE_URL}data/{name}.pmtiles",
+    )
+    assert (status, start) == (206, "PMTiles")
 
 
 def test_map_draws_and_search_works(page):

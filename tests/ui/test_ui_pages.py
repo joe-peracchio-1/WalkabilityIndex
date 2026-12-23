@@ -42,13 +42,25 @@ def test_direct_link_to_methods_has_disclosures(page, site, errors):
     assert errors == []
 
 
-def test_profile_links(home):
-    expect(home.get_by_role("link", name="LinkedIn")).to_have_attribute(
-        "href", "https://www.linkedin.com/in/joe-peracchio/"
-    )
-    expect(home.get_by_role("link", name="GitHub", exact=True)).to_have_attribute(
-        "href", "https://github.com/joe-peracchio-1/WalkabilityIndex"
-    )
+def test_title_is_shown_in_capitals(home):
+    assert home.locator(".brand").inner_text() == "CAN YOU WALK THERE?"
+    assert home.title().startswith("CAN YOU WALK THERE?")
+
+
+@pytest.mark.parametrize(
+    ("name", "url"),
+    [
+        ("LinkedIn", "https://www.linkedin.com/in/joe-peracchio/"),
+        ("GitHub", "https://github.com/joe-peracchio-1/WalkabilityIndex"),
+        ("Code on GitHub", "https://github.com/joe-peracchio-1/WalkabilityIndex"),
+    ],
+)
+def test_profile_links_open_in_a_new_tab(page, site, errors, name, url):
+    page.goto(f"{site}/#methods")
+    link = page.get_by_role("link", name=name, exact=True)
+    expect(link).to_have_attribute("href", url)
+    expect(link).to_have_attribute("target", "_blank")
+    assert errors == []
 
 
 def test_score_toggle(home):
